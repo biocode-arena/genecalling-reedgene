@@ -38,8 +38,8 @@
 <g data-stage="seed">
 <rect x="16" y="341" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
 <text x="28" y="362.04" font-size="14" fill="#202c3a" font-weight="600">Select seeds for each stop set</text>
-<text x="28" y="382.32" font-size="12" fill="#56657a">{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score base counts +</text>
-<text x="28" y="397.32" font-size="12" fill="#56657a">start weights; cutoff 600, greedy selection.</text>
+<text x="28" y="382.32" font-size="12" fill="#56657a">{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score valid base</text>
+<text x="28" y="397.32" font-size="12" fill="#56657a">counts + start weights; cutoff 600, greedy selection.</text>
 </g>
 <g data-stage="seed_fallback">
 <rect x="16" y="433" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
@@ -96,8 +96,8 @@
 <rect x="28" y="1260" width="8" height="8" transform="rotate(45 32 1264)" fill="#D55E00"/>
 <text x="40" y="1267.96" font-size="11" fill="#56657a" font-weight="600">Gene selection</text>
 <text x="28" y="1290.04" font-size="14" fill="#202c3a" font-weight="600">Select genes greedily</text>
-<text x="28" y="1310.32" font-size="12" fill="#56657a">Require score ≥6 (≥11 below 2,500 bp); accept ≤60 bp union overlap</text>
-<text x="28" y="1325.32" font-size="12" fill="#56657a">on each strand, in score order.</text>
+<text x="28" y="1310.32" font-size="12" fill="#56657a">Require score ≥6 (≥11 on contigs below 2,500 bp); accept ≤60 bp</text>
+<text x="28" y="1325.32" font-size="12" fill="#56657a">union overlap on each strand, in score order.</text>
 </g>
 <g data-stage="choose">
 <rect x="16" y="1369" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>

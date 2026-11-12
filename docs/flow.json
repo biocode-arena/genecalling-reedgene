@@ -120,7 +120,7 @@
     {
       "id": "seed",
       "title": "Select seeds for each stop set",
-      "detail": "{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score base counts + start weights; cutoff 600, greedy selection.",
+      "detail": "{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score valid base counts + start weights; cutoff 600, greedy selection.",
       "methods": [],
       "condition": null,
       "drops": null,
@@ -509,7 +509,7 @@
     {
       "id": "select",
       "title": "Select genes greedily",
-      "detail": "Require score ≥6 (≥11 below 2,500 bp); accept ≤60 bp union overlap on each strand, in score order.",
+      "detail": "Require score ≥6 (≥11 on contigs below 2,500 bp); accept ≤60 bp union overlap on each strand, in score order.",
       "methods": [
         "gene_selection/local_selection/greedy_overlap_resolution"
       ],

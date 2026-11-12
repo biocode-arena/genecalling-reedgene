@@ -22,13 +22,12 @@ Rank 6 of 20 in the genecalling Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How ReedGene works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-The program scans six reading frames and treats ambiguous codons as breaks.
-It chooses ATG, GTG or TTG starts using coding log odds and fixed start penalties, with a fallback for missing starts at contig edges.
-Length-scored ORFs seed order-2–5 coding models and whole-contig background models; five prediction rounds retrain on selected genes.
-Inputs with at least 2 Mb and 50 contigs use four GC clusters, with a global model for clusters containing less than 30 kb of selected sequence.
-It tests the stop sets TAA/TAG/TGA, TAA/TAG and TAA/TGA, retaining the set with the highest summed gene score.
-Greedy selection limits overlap with covered bases to 60 bp on each strand.
-Output consists of GFF3 CDS rows with stop-inclusive coordinates and a flag for partial starts; genes without a terminal stop are omitted.
+- Scans six reading frames, treating ambiguous codons as breaks
+- Retrains order-2–5 coding and whole-contig background models on selected genes for five prediction rounds
+- Uses four GC clusters for inputs ≥2 Mb with ≥50 contigs, with a global fallback for clusters <30 kb of selected sequence
+- Retains the stop set with the highest summed gene score among TAA/TAG/TGA, TAA/TAG and TAA/TGA
+- Greedily limits overlap with covered bases to 60 bp on each strand
+- Writes only genes with a terminal stop as GFF3 CDS rows with stop-inclusive coordinates and partial-start flags
 
 ## Design compared with established tools
 
