@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1588" viewBox="0 0 480 1588" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How ReedGene works</title>
+<desc id="figure-description">ReedGene, genecalling: 12 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1587" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">ReedGene</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">genecalling · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<rect x="8" y="542" width="464" height="803" fill="#edf2f3" rx="6" data-loop="0"/>
+<path d="M240,204 V228" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,317 V341" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,409 V433" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,522 V546 H254.954 V570" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,659 V683" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,772 V796" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,885 V909" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,998 V1022" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1111 V1135" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1224 V1248" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1337 V1369" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1476 V1500" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="contigs"/>
+<rect x="34" y="548" width="214.954" height="16" fill="#edf2f3"/>
+<path d="M27,553 A6,6 0 1,0 28,558 M27,553 l-4,-1 m4,1 l-1,4" fill="none" stroke="#56657a" stroke-width="1.2"/>
+<text x="36" y="559.96" font-size="11" fill="#56657a">5 rounds per stop set; refit from genes</text>
+<g data-stage="read">
+<rect x="16" y="136" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Read and orient contigs</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Encode FASTA bases and reverse complements; use the first header</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">word as each contig name.</text>
+</g>
+<g data-stage="group">
+<rect x="16" y="228" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="247.96" font-size="11" fill="#56657a" font-weight="600">If ≥2 Mb and ≥50 contigs</text>
+<text x="28" y="270.04" font-size="14" fill="#202c3a" font-weight="600">Group contigs by GC</text>
+<text x="28" y="290.32" font-size="12" fill="#56657a">Use 4 GC k-means groups and 50 rounds; weight by valid bases; use 1</text>
+<text x="28" y="305.32" font-size="12" fill="#56657a">group if all bases are unknown.</text>
+</g>
+<g data-stage="seed">
+<rect x="16" y="341" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="362.04" font-size="14" fill="#202c3a" font-weight="600">Select seeds for each stop set</text>
+<text x="28" y="382.32" font-size="12" fill="#56657a">{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score base counts +</text>
+<text x="28" y="397.32" font-size="12" fill="#56657a">start weights; cutoff 600, greedy selection.</text>
+</g>
+<g data-stage="seed_fallback">
+<rect x="16" y="433" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="452.96" font-size="11" fill="#56657a" font-weight="600">If seeds total &lt;6,000 bp</text>
+<text x="28" y="475.04" font-size="14" fill="#202c3a" font-weight="600">Broaden the training seeds</text>
+<text x="28" y="495.32" font-size="12" fill="#56657a">Rescan with a base-count score cutoff of 120 and repeat greedy</text>
+<text x="28" y="510.32" font-size="12" fill="#56657a">overlap selection.</text>
+</g>
+<g data-stage="train">
+<rect x="16" y="570" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="582" width="8" height="8" transform="rotate(45 32 586)" fill="#D55E00"/>
+<text x="40" y="589.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
+<text x="28" y="612.04" font-size="14" fill="#202c3a" font-weight="600">Fit input-based group models</text>
+<text x="28" y="632.32" font-size="12" fill="#56657a">Fit from seeds, then selected genes; use a pooled model for groups</text>
+<text x="28" y="647.32" font-size="12" fill="#56657a">with &lt;30,000 coding bp.</text>
+</g>
+<g data-stage="assign">
+<rect x="16" y="683" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="702.96" font-size="11" fill="#56657a" font-weight="600">Model training</text>
+<text x="28" y="725.04" font-size="14" fill="#202c3a" font-weight="600">Assign a model to each contig</text>
+<text x="28" y="745.32" font-size="12" fill="#56657a">Use each contig’s GC-group model, or the single pooled model when</text>
+<text x="28" y="760.32" font-size="12" fill="#56657a">no grouping applies.</text>
+</g>
+<g data-stage="coding">
+<rect x="16" y="796" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="815.96" font-size="11" fill="#56657a" font-weight="600">Coding model</text>
+<text x="28" y="838.04" font-size="14" fill="#202c3a" font-weight="600">Score coding potential</text>
+<text x="28" y="858.32" font-size="12" fill="#56657a">Sum coding/background log odds: phase-specific Markov order 2–5,</text>
+<text x="28" y="873.32" font-size="12" fill="#56657a">pseudocount 1; exclude the stop.</text>
+</g>
+<g data-stage="scan">
+<rect x="16" y="909" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="928.96" font-size="11" fill="#56657a" font-weight="600">Candidate generation</text>
+<text x="28" y="951.04" font-size="14" fill="#202c3a" font-weight="600">Scan six reading frames</text>
+<text x="28" y="971.32" font-size="12" fill="#56657a">Scan three frames on each strand; active stops or unknown codons</text>
+<text x="28" y="986.32" font-size="12" fill="#56657a">end segments; require a terminal stop.</text>
+</g>
+<g data-stage="start">
+<rect x="16" y="1022" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1041.96" font-size="11" fill="#56657a" font-weight="600">Translation initiation</text>
+<text x="28" y="1064.04" font-size="14" fill="#202c3a" font-weight="600">Choose a start codon</text>
+<text x="28" y="1084.32" font-size="12" fill="#56657a">Maximize coding score + start weight: ATG 0, GTG −1.2, TTG −1.6;</text>
+<text x="28" y="1099.32" font-size="12" fill="#56657a">retain one candidate per stop.</text>
+</g>
+<g data-stage="partial">
+<rect x="16" y="1135" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
+<text x="28" y="1154.96" font-size="11" fill="#56657a" font-weight="600">Candidate generation · If edge, no start</text>
+<text x="28" y="1177.04" font-size="14" fill="#202c3a" font-weight="600">Recover edge partials</text>
+<text x="28" y="1197.32" font-size="12" fill="#56657a">Use the frame offset as the 5′ start, with penalty −3; retain the</text>
+<text x="28" y="1212.32" font-size="12" fill="#56657a">complete terminal stop.</text>
+</g>
+<g data-stage="select">
+<rect x="16" y="1248" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="1260" width="8" height="8" transform="rotate(45 32 1264)" fill="#D55E00"/>
+<text x="40" y="1267.96" font-size="11" fill="#56657a" font-weight="600">Gene selection</text>
+<text x="28" y="1290.04" font-size="14" fill="#202c3a" font-weight="600">Select genes greedily</text>
+<text x="28" y="1310.32" font-size="12" fill="#56657a">Require score ≥6 (≥11 below 2,500 bp); accept ≤60 bp union overlap</text>
+<text x="28" y="1325.32" font-size="12" fill="#56657a">on each strand, in score order.</text>
+</g>
+<g data-stage="choose">
+<rect x="16" y="1369" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="1388.96" font-size="11" fill="#56657a" font-weight="600">Genetic code and errors</text>
+<text x="28" y="1411.04" font-size="14" fill="#202c3a" font-weight="600">Choose a stop set and export</text>
+<text x="28" y="1431.32" font-size="12" fill="#56657a">Keep the largest accepted-score sum; sort genes and write GFF3 CDS</text>
+<text x="28" y="1446.32" font-size="12" fill="#56657a">coordinates with terminal stops.</text>
+<text x="28" y="1460.96" font-size="11" fill="#56657a">Drops: unselected stop-set runs</text>
+</g>
+<g data-input="contigs">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<g>
+<rect x="16" y="1500" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1520.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Predicted CDS</text>
+<text x="240" y="1537.96" font-size="11" fill="#56657a" text-anchor="middle">GFF3</text>
+</g>
+<rect x="16" y="1566" width="8" height="8" transform="rotate(45 20 1570)" fill="#D55E00"/>
+<text x="30" y="1573.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

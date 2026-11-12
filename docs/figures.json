@@ -1,0 +1,26 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 12,
+  "flow_stage_titles": [
+    "Read and orient contigs",
+    "Group contigs by GC",
+    "Select seeds for each stop set",
+    "Broaden the training seeds",
+    "Fit input-based group models",
+    "Assign a model to each contig",
+    "Score coding potential",
+    "Scan six reading frames",
+    "Choose a start codon",
+    "Recover edge partials",
+    "Select genes greedily",
+    "Choose a stop set and export"
+  ],
+  "tool": "ReedGene",
+  "category": "genecalling",
+  "ontology_task": "genecalling",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 32,
+  "tool_method_count": 9,
+  "ontology_outside_count": 2,
+  "ontology_alt": "ReedGene ranks 6 of 20 in genecalling (Combined 83.5, SOTA baseline 83.4). It uses 9 ontology methods; 2 are outside the reference library (2 published in field)."
+}

@@ -1,0 +1,694 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "ReedGene",
+  "category": "genecalling",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/gfind.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "genes",
+      "label": "Predicted CDS",
+      "format": "GFF3"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read and orient contigs",
+      "detail": "Encode FASTA bases and reverse complements; use the first header word as each contig name.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "contigs"
+      ],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            477,
+            477
+          ],
+          "snippet": "  if (!readFasta(argv[1], C)) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            433,
+            447
+          ],
+          "snippet": "      c.name = line.substr(1, e == std::string::npos ? std::string::npos : e - 1);"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            451,
+            456
+          ],
+          "snippet": "      c.rc[i] = static_cast<uint8_t>(x < 4 ? 3 - x : 4);"
+        },
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$DIR/gfind\" \"$1\" \"$2\" \"${3:-1}\""
+        }
+      ]
+    },
+    {
+      "id": "group",
+      "title": "Group contigs by GC",
+      "detail": "Use 4 GC k-means groups and 50 rounds; weight by valid bases; use 1 group if all bases are unknown.",
+      "methods": [],
+      "condition": "If ≥2 Mb and ≥50 contigs",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            304,
+            311
+          ],
+          "snippet": "  if (total < minTotal || C.size() < 50) return grp;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            319,
+            327
+          ],
+          "snippet": "  if (sorted.empty()) { K = 1; return grp; }"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            328,
+            344
+          ],
+          "snippet": "  for (int iter = 0; iter < 50; iter++) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            336,
+            344
+          ],
+          "snippet": "      sum[best] += w[ci] * gc[ci];"
+        }
+      ]
+    },
+    {
+      "id": "seed",
+      "title": "Select seeds for each stop set",
+      "detail": "{TAA,TAG,TGA}, {TAA,TAG}, {TAA,TGA}: score base counts + start weights; cutoff 600, greedy selection.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            488,
+            494
+          ],
+          "snippet": "  const int modes[3] = {7, 3, 5};"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            55,
+            61
+          ],
+          "snippet": "  if (mask & 4) isStop[kTGA] = true;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            50,
+            50
+          ],
+          "snippet": "  double minInitLen = 600;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            104,
+            115
+          ],
+          "snippet": "        if (lengthMode) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            378,
+            383
+          ],
+          "snippet": "  std::vector<Cand> init = scanAll(C, none, grp, Pl, true, isStop);"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            380,
+            383
+          ],
+          "snippet": "  std::vector<Cand> G = selectGenes(init, C, Pl);"
+        }
+      ]
+    },
+    {
+      "id": "seed_fallback",
+      "title": "Broaden the training seeds",
+      "detail": "Rescan with a base-count score cutoff of 120 and repeat greedy overlap selection.",
+      "methods": [],
+      "condition": "If seeds total <6,000 bp",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            384,
+            389
+          ],
+          "snippet": "  if (cb0 < 6000) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            387,
+            389
+          ],
+          "snippet": "    Pl.minScore = 120;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            388,
+            389
+          ],
+          "snippet": "    init = scanAll(C, none, grp, Pl, true, isStop);"
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "title": "Fit input-based group models",
+      "detail": "Fit from seeds, then selected genes; use a pooled model for groups with <30,000 coding bp.",
+      "methods": [
+        "model_training/self_training_on_input/iterative_reestimation",
+        "model_training/self_training_on_input/cluster_then_retrain"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            355,
+            370
+          ],
+          "snippet": "      Ms.push_back(trainModel(C, genes, grp, g, pickOrder(cb[g])));"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            365,
+            370
+          ],
+          "snippet": "    if (cb[g] < 30000.0)"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            391,
+            395
+          ],
+          "snippet": "  std::vector<Model> Ms = trainGroupModels(C, G, grp, K);"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            416,
+            416
+          ],
+          "snippet": "    if (it + 1 < P.iters) Ms = trainGroupModels(C, G, grp, K);"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            393,
+            395
+          ],
+          "snippet": "for (int it = 0; it < P.iters; it++) {"
+        }
+      ]
+    },
+    {
+      "id": "assign",
+      "title": "Assign a model to each contig",
+      "detail": "Use each contig’s GC-group model, or the single pooled model when no grouping applies.",
+      "methods": [
+        "model_training/model_choice/gc_content_selection"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            282,
+            288
+          ],
+          "snippet": "    const Model& M = Ms[grp[ci]];"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            361,
+            370
+          ],
+          "snippet": "    Ms.push_back(trainModel(C, genes, grp, -1, pickOrder(cbAll)));"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            335,
+            340
+          ],
+          "snippet": "      grp[ci] = best;"
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "title": "Score coding potential",
+      "detail": "Sum coding/background log odds: phase-specific Markov order 2–5, pseudocount 1; exclude the stop.",
+      "methods": [
+        "coding_model/markov_chain_models/fixed_order_periodic_markov"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            74,
+            77
+          ],
+          "snippet": "  while (k < 5 && x >= std::pow(4.0, k + 1)) k++;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            221,
+            225
+          ],
+          "snippet": "  const double pseudo = 1.0;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            231,
+            235
+          ],
+          "snippet": "        cnt[(static_cast<size_t>(j % 3) * M.nctx + ctx) * 4 + x] += 1.0;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            257,
+            271
+          ],
+          "snippet": "    for (int x = 0; x < 4; x++) M.bg[b + x] = static_cast<float>(std::log(bgc[b + x] / tot));"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            97,
+            115
+          ],
+          "snippet": "          v = M.lp[(static_cast<size_t>(cp) * M.nctx + c) * 4 + x] - M.bg[c * 4 + x];"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            134,
+            143
+          ],
+          "snippet": "          sc = q[p] + bestVal;"
+        }
+      ]
+    },
+    {
+      "id": "scan",
+      "title": "Scan six reading frames",
+      "detail": "Scan three frames on each strand; active stops or unknown codons end segments; require a terminal stop.",
+      "methods": [
+        "candidate_generation/orf_enumeration/six_frame_orf_scan"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            118,
+            134
+          ],
+          "snippet": "  for (int r = 0; r < 3; r++) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            124,
+            134
+          ],
+          "snippet": "      if (a0 > 3 || a1 > 3 || a2 > 3) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            134,
+            160
+          ],
+          "snippet": "      if (isStop[cod]) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            287,
+            288
+          ],
+          "snippet": "    scanStrand(C[ci].rc, static_cast<int>(ci), 1, M, isStop, lengthMode, Pc, cands, Q, ctxv);"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Choose a start codon",
+      "detail": "Maximize coding score + start weight: ATG 0, GTG −1.2, TTG −1.6; retain one candidate per stop.",
+      "methods": [
+        "translation_initiation/start_codon_model/start_codon_type_weights"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            65,
+            69
+          ],
+          "snippet": "  if (cod == 14) return 0.0;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            65,
+            69
+          ],
+          "snippet": "  if (cod == 46) return -1.2;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            65,
+            69
+          ],
+          "snippet": "  if (cod == 62) return -1.6;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            167,
+            173
+          ],
+          "snippet": "          double val = w - q[p];"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            138,
+            140
+          ],
+          "snippet": "          sc = q[p] + bestVal;"
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "title": "Recover edge partials",
+      "detail": "Use the frame offset as the 5′ start, with penalty −3; retain the complete terminal stop.",
+      "methods": [
+        "candidate_generation/sequence_edges/partial_genes_at_sequence_edges"
+      ],
+      "condition": "If edge, no start",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            120,
+            123
+          ],
+          "snippet": "    int segStart = r;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            138,
+            144
+          ],
+          "snippet": "        } else if (edge) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            141,
+            144
+          ],
+          "snippet": "          sc = q[p] - q[segStart] + P.partialPen;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            46,
+            46
+          ],
+          "snippet": "  double partialPen = -3.0;"
+        }
+      ]
+    },
+    {
+      "id": "select",
+      "title": "Select genes greedily",
+      "detail": "Require score ≥6 (≥11 below 2,500 bp); accept ≤60 bp union overlap on each strand, in score order.",
+      "methods": [
+        "gene_selection/local_selection/greedy_overlap_resolution"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            47,
+            47
+          ],
+          "snippet": "  int maxOvSame = 60;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            48,
+            48
+          ],
+          "snippet": "  int maxOvOpp = 60;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            45,
+            45
+          ],
+          "snippet": "  double minScore = 6.0;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            286,
+            286
+          ],
+          "snippet": "    if (!lengthMode && C[ci].s.size() < 2500) Pc.minScore += 5.0;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            146,
+            160
+          ],
+          "snippet": "        if (A >= 0 && sc >= P.minScore) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            183,
+            184
+          ],
+          "snippet": "                   [](const Cand& a, const Cand& b) { return a.score > b.score; });"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            192,
+            201
+          ],
+          "snippet": "    if (os > P.maxOvSame || oo > P.maxOvOpp) continue;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            195,
+            201
+          ],
+          "snippet": "    for (int i = c.L; i <= c.R; i++) same[i] = 1;"
+        }
+      ]
+    },
+    {
+      "id": "choose",
+      "title": "Choose a stop set and export",
+      "detail": "Keep the largest accepted-score sum; sort genes and write GFF3 CDS coordinates with terminal stops.",
+      "methods": [
+        "genetic_code_and_errors/translation_table_choice/score_selected_table"
+      ],
+      "condition": null,
+      "drops": "Unselected stop-set runs",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            418,
+            422
+          ],
+          "snippet": "  for (const Cand& g : G) R.totalScore += g.score;"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            492,
+            501
+          ],
+          "snippet": "    if (R.totalScore > bestScore) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            514,
+            517
+          ],
+          "snippet": "  std::stable_sort(best.begin(), best.end(), [](const Cand& a, const Cand& b) {"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            521,
+            524
+          ],
+          "snippet": "                  C[g.ci].name.c_str(), g.L + 1, g.R + 1, g.score,"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            521,
+            524
+          ],
+          "snippet": "                  g.strand == 0 ? '+' : '-', id, g.partial ? \";partial=true\" : \"\");"
+        },
+        {
+          "file": "src/gfind.cpp",
+          "lines": [
+            151,
+            158
+          ],
+          "snippet": "            c.L = n - 1 - (p + 2);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "group"
+    ],
+    [
+      "seed"
+    ],
+    [
+      "seed_fallback"
+    ],
+    [
+      "train"
+    ],
+    [
+      "assign"
+    ],
+    [
+      "coding"
+    ],
+    [
+      "scan"
+    ],
+    [
+      "start"
+    ],
+    [
+      "partial"
+    ],
+    [
+      "select"
+    ],
+    [
+      "choose"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 4,
+      "last_row": 10,
+      "label": "5 rounds per stop set; refit from genes"
+    }
+  ],
+  "bypass": []
+}
